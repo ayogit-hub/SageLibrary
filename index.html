@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Sage Library · کتێبخانە</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ===================== TOKENS ===================== */
+:root{
+  --ivory:#FAF6EC;
+  --ivory-deep:#F0E7D4;
+  --card:#FFFDF8;
+  --sage:#7E8D71;
+  --sage-dark:#566047;
+  --sage-deep:#333B2B;
+  --brass:#B8935A;
+  --line:#E3DCC5;
+  --danger:#B5533C;
+  --danger-deep:#8C3F2C;
+  --shadow: 0 1px 2px rgba(51,59,43,.06), 0 8px 24px -12px rgba(51,59,43,.18);
+  --font-sans: 'Noto Naskh Arabic', 'Inter', sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ivory-deep);
+  color:var(--sage-deep);
+  font-family:var(--font-sans);
+  font-size:14px;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{font-family:'Fraunces',var(--font-sans),serif;}
+button{font-family:inherit;cursor:pointer;}
+input,textarea,select{font-family:inherit;}
+::selection{background:var(--sage);color:#fff;}
+
+/* App shell — mobile first, capped width so it reads like a phone app everywhere */
+#shell{
+  max-width:400px;
+  margin:0 auto;
+  min-height:100vh;
+  background:var(--ivory);
+  position:relative;
+  overflow-x:hidden;
+  box-shadow:var(--shadow);
+}
+@media(min-width:480px){
+  body{padding:20px 0;}
+  #shell{min-height:calc(100vh - 40px); border-radius:20px;}
+}
+
+.hidden{display:none !important;}
+
+/* Language Select Styling */
+.lang-select {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  color: var(--sage-deep);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ===================== SPLASH ===================== */
+#splash{
+  position:fixed;inset:0;z-index:999;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  background:radial-gradient(circle at 50% 35%, #8A9A7C 0%, var(--sage-dark) 70%, var(--sage-deep) 100%);
+  color:var(--ivory);
+  transition:opacity .5s ease, visibility .5s ease;
+}
+#splash.fade-out{opacity:0;visibility:hidden;pointer-events:none;}
+.stamp-ring{
+  width:90px;height:90px;border-radius:50%;
+  border:2px solid var(--ivory);
+  display:flex;align-items:center;justify-content:center;
+  transform:scale(0.4) rotate(-14deg);
+  opacity:0;
+  animation:stampIn .7s cubic-bezier(.2,1.4,.4,1) forwards;
+}
+.stamp-ring span{font-family:'Fraunces',serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-align:center;line-height:1.3;}
+@keyframes stampIn{
+  0%{transform:scale(2.2) rotate(-14deg);opacity:0;}
+  55%{opacity:1;}
+  100%{transform:scale(1) rotate(-6deg);opacity:1;}
+}
+#splash .title{margin-top:16px;font-size:20px;font-weight:600;letter-spacing:.01em;opacity:0;animation:riseIn .6s ease .5s forwards;}
+#splash .sub{margin-top:4px;font-family:'Noto Naskh Arabic',serif;font-size:13px;opacity:0;animation:riseIn .6s ease .65s forwards;}
+@keyframes riseIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===================== AUTH ===================== */
+#auth-screen{padding:20px 18px 30px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;}
+.auth-top-bar{display:flex;justify-content:flex-end;margin-bottom:10px;}
+.auth-head{text-align:center;margin-bottom:20px;}
+.auth-head .mark{
+  width:44px;height:44px;border-radius:50%;background:var(--sage);color:var(--ivory);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 10px;
+  font-family:'Fraunces',serif;font-size:17px;border:2px solid var(--sage-deep);
+}
+.auth-head h1{font-size:21px;margin:0 0 3px;color:var(--sage-deep);}
+.auth-head p{margin:0;font-size:12px;color:#6b7460;}
+
+.tabbar{display:flex;background:var(--ivory-deep);border-radius:11px;padding:3px;margin-bottom:16px;}
+.tabbar button{
+  flex:1;border:none;background:transparent;padding:8px 0;border-radius:8px;
+  font-weight:600;font-size:12.5px;color:#7a8571;transition:.2s;
+}
+.tabbar button.active{background:var(--card);color:var(--sage-deep);box-shadow:var(--shadow);}
+
+.field{margin-bottom:11px;}
+.field label{display:block;font-size:11px;font-weight:600;color:#6b7460;margin-bottom:5px;letter-spacing:.02em;text-transform:uppercase;}
+.field input, .field textarea{
+  width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:9px;
+  background:var(--card);font-size:13px;color:var(--sage-deep);outline:none;transition:.15s;
+}
+.field input:focus, .field textarea:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(126,141,113,.15);}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:none;border-radius:9px;padding:10px 15px;font-weight:700;font-size:13px;
+  width:100%;transition:.15s;
+}
+.btn-primary{background:var(--sage-deep);color:var(--ivory);}
+.btn-primary:hover{background:var(--sage-dark);}
+.btn-primary:disabled{opacity:.6;}
+.btn-outline{background:var(--card);color:var(--sage-deep);border:1.5px solid var(--line);}
+.btn-outline:hover{border-color:var(--sage);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-danger:hover{background:var(--danger-deep);}
+.btn-google{background:#fff;color:#3c4132;border:1.5px solid var(--line);}
+.btn-small{width:auto;padding:7px 12px;font-size:11.5px;}
+
+.divider{display:flex;align-items:center;gap:8px;margin:13px 0;color:#9aa38c;font-size:10.5px;}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line);}
+
+.msg{font-size:11.5px;padding:8px 10px;border-radius:8px;margin-bottom:11px;}
+.msg.error{background:#F6DFD8;color:var(--danger-deep);}
+.msg.ok{background:#E6ECDF;color:var(--sage-dark);}
+
+/* ===================== TOPBAR ===================== */
+#app{padding-bottom:84px;}
+#topbar{
+  position:sticky;top:0;z-index:20;background:var(--ivory);
+  padding:12px 13px 9px;border-bottom:1px solid var(--line);
+}
+.topbar-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.brand{display:flex;align-items:center;gap:7px;flex:1;min-width:0;}
+.brand .mark{width:27px;height:27px;border-radius:50%;background:var(--sage-deep);color:var(--ivory);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:12px;flex-shrink:0;}
+.brand-text{min-width:0;}
+.brand-text .name{font-family:'Fraunces',serif;font-weight:600;font-size:14px;line-height:1.1;color:var(--sage-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.brand-text .kur{font-size:10px;color:#8b9480;}
+.avatar-btn{
+  width:28px;height:28px;border-radius:50%;background:var(--sage);color:#fff;border:none;
+  font-family:'Fraunces',serif;font-weight:600;font-size:11.5px;flex-shrink:0;
+}
+.search-wrap{position:relative;}
+.search-wrap input{
+  width:100%;padding:8px 11px 8px 32px;border-radius:9px;border:1.5px solid var(--line);
+  background:var(--card);font-size:12.5px;color:var(--sage-deep);outline:none;
+}
+html[dir="rtl"] .search-wrap input { padding:8px 32px 8px 11px; }
+.search-wrap input:focus{border-color:var(--sage);}
+.search-wrap .icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.55;font-size:12px;}
+html[dir="rtl"] .search-wrap .icon { left:auto; right:10px; }
+
+/* ===================== FEED / CARD ===================== */
+#feed{padding:12px;display:flex;flex-direction:column;gap:12px;}
+.empty-state{text-align:center;padding:46px 16px;color:#8b9480;}
+.empty-state .big{font-size:28px;margin-bottom:8px;}
+.empty-state h3{margin:0 0 5px;color:var(--sage-deep);font-size:15px;}
+.empty-state p{margin:0;font-size:11.5px;}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow); position:relative; overflow:hidden;
+}
+.card .perf{
+  height:6px;width:100%;
+  background-image:radial-gradient(circle, var(--ivory-deep) 2px, transparent 2.2px);
+  background-size:12px 12px; background-position:5px 3px;
+  border-bottom:1px dashed var(--line);
+}
+.card-body{padding:11px 13px 13px;}
+.card-top{display:flex;gap:10px;}
+.cover{
+  width:62px;height:86px;border-radius:7px;object-fit:cover;flex-shrink:0;
+  border:1px solid var(--line);background:var(--ivory-deep);
+}
+.cover.placeholder{display:flex;align-items:center;justify-content:center;font-size:20px;color:#b9c1ab;}
+.card-meta{min-width:0;flex:1;}
+.card-meta .book-title{font-family:'Fraunces',var(--font-sans),serif;font-size:15px;font-weight:600;color:var(--sage-deep);margin:0 0 2px;line-height:1.25;}
+.card-meta .poet{font-size:11px;color:var(--brass);font-weight:600;margin:0 0 4px;}
+.card-meta .desc{font-size:13px;color:#5c6452;line-height:1.4;margin:0;display:-webkit-box;line-clamp:3;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.owner-row{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:10px;color:#8b9480;}
+.owner-row .u-avatar{width:14px;height:14px;border-radius:50%;background:var(--sage);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;font-family:'Fraunces',serif;}
+
+.call-number{
+  position:absolute;top:10px;right:10px;
+  font-family:'Fraunces',serif;font-size:9px;letter-spacing:.05em;color:var(--brass);
+  border:1px solid var(--brass);border-radius:5px;padding:2px 6px;opacity:.85;
+}
+html[dir="rtl"] .call-number { right:auto; left:10px; }
+
+.parts-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.part-chip{
+  display:flex;align-items:center;gap:5px;background:var(--ivory-deep);border:1px solid var(--line);
+  border-radius:18px;padding:5px 10px 5px 9px;font-size:11px;font-weight:600;color:var(--sage-deep);
+  text-decoration:none;transition:.15s;
+}
+.part-chip:hover{background:var(--sage);color:#fff;border-color:var(--sage);}
+.part-chip .dl{font-size:10.5px;}
+
+.stats-row{display:flex;align-items:center;gap:13px;margin-top:10px;padding-top:10px;border-top:1px solid var(--ivory-deep);}
+.stat-btn{display:flex;align-items:center;gap:4px;border:none;background:transparent;color:#7a8571;font-size:11.5px;font-weight:600;padding:3px;}
+.stat-btn.liked{color:var(--danger);}
+.stars{display:flex;gap:2px;margin-left:auto;}
+html[dir="rtl"] .stars { margin-left:0; margin-right:auto; }
+.star{font-size:14px;cursor:pointer;color:#d8d2bd;transition:.1s;}
+.star.filled{color:var(--brass);}
+.rating-count{font-size:9.5px;color:#9aa38c;margin-left:3px;}
+html[dir="rtl"] .rating-count { margin-left:0; margin-right:3px; }
+
+.owner-actions{display:flex;gap:5px;margin-top:8px;}
+.icon-btn{
+  border:1px solid var(--line);background:var(--card);border-radius:7px;padding:5px 9px;
+  font-size:10.5px;font-weight:600;color:#6b7460;display:flex;align-items:center;gap:4px;
+}
+.icon-btn.danger{color:var(--danger);border-color:#e6c3b6;}
+
+/* comments */
+.comments-panel{border-top:1px solid var(--line);padding:10px 13px 12px;background:var(--ivory-deep);display:none;}
+.comments-panel.open{display:block;}
+.comment{display:flex;gap:7px;margin-bottom:8px;}
+.comment .u-avatar{width:21px;height:21px;border-radius:50%;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;font-family:'Fraunces',serif;flex-shrink:0;}
+.comment-body{background:var(--card);border-radius:9px;padding:7px 9px;flex:1;min-width:0;}
+.comment-body .cu{font-size:10.5px;font-weight:700;color:var(--sage-deep);}
+.comment-body .ct{font-size:11.5px;color:#4a5140;margin-top:2px;word-wrap:break-word;}
+.comment-del{border:none;background:transparent;color:#b79c9c;font-size:11px;flex-shrink:0;}
+.comment-form{display:flex;gap:7px;margin-top:7px;}
+.comment-form input{flex:1;padding:7px 10px;border-radius:18px;border:1.5px solid var(--line);font-size:11.5px;outline:none;}
+.comment-form button{border:none;background:var(--sage-deep);color:#fff;border-radius:18px;padding:0 14px;font-weight:700;font-size:11.5px;}
+
+/* ===================== FABs ===================== */
+.fab{
+  position:fixed;bottom:18px;right:calc(50% - 200px + 16px);
+  width:46px;height:46px;border-radius:50%;background:var(--sage-deep);color:var(--ivory);
+  border:none;font-size:21px;box-shadow:0 8px 18px -6px rgba(51,59,43,.45);z-index:30;
+  display:flex;align-items:center;justify-content:center;
+}
+html[dir="rtl"] .fab { right:auto; left:calc(50% - 200px + 16px); }
+@media(max-width:480px){.fab{right:16px;} html[dir="rtl"] .fab{right:auto; left:16px;}}
+
+.fab-mini{
+  position:fixed;right:calc(50% - 200px + 16px);
+  width:40px;height:40px;border-radius:50%;
+  background:var(--card);color:var(--sage-deep);border:1.5px solid var(--line);
+  font-size:16px;box-shadow:0 6px 16px -6px rgba(51,59,43,.4);z-index:30;
+  display:flex;align-items:center;justify-content:center;text-decoration:none;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+html[dir="rtl"] .fab-mini { right:auto; left:calc(50% - 200px + 16px); }
+.fab-mini:hover{transform:translateY(-2px);box-shadow:0 10px 20px -6px rgba(51,59,43,.5);}
+#fab-contact{bottom:20px;}
+#fab-note{bottom:20px;}
+#fab-note{left:60px;}
+html[dir="rtl"] #fab-note{left:auto; right:60px;}
+@media(max-width:480px){.fab-mini{left:10px;} html[dir="rtl"] .fab-mini{left:auto; right:10px;}}
+
+/* ===================== MODALS ===================== */
+.overlay{
+  position:fixed;inset:0;background:rgba(51,59,43,.45);z-index:60;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+@media(min-width:480px){.overlay{align-items:center;}}
+.sheet{
+  background:var(--ivory);width:100%;max-width:400px;max-height:90vh;overflow-y:auto;
+  border-radius:18px 18px 0 0;padding:16px;position:relative;
+}
+@media(min-width:480px){.sheet{border-radius:16px;}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.sheet-head h2{margin:0;font-size:16px;color:var(--sage-deep);}
+.close-x{border:none;background:var(--ivory-deep);width:26px;height:26px;border-radius:50%;font-size:13px;color:var(--sage-deep);}
+
+.stepper{display:flex;align-items:center;gap:10px;}
+.stepper button{width:29px;height:29px;border-radius:7px;border:1.5px solid var(--line);background:var(--card);font-size:15px;color:var(--sage-deep);font-weight:700;}
+.stepper .count{font-family:'Fraunces',serif;font-size:15px;font-weight:600;min-width:20px;text-align:center;}
+
+.part-upload{background:var(--card);border:1.5px dashed var(--line);border-radius:9px;padding:8px 10px;margin-bottom:8px;}
+.part-upload label{font-size:10.5px;font-weight:700;color:var(--sage-dark);display:block;margin-bottom:5px;}
+.part-upload .existing{font-size:10px;color:#8b9480;margin-top:3px;}
+input[type="file"]{font-size:11px;width:100%;}
+
+.cover-preview-wrap{display:flex;align-items:center;gap:10px;margin-bottom:11px;}
+.cover-preview{width:58px;height:80px;border-radius:7px;object-fit:cover;background:var(--ivory-deep);border:1px solid var(--line);}
+
+.note-text{line-height:1.9;font-size:13.5px;color:#4a5140;white-space:pre-line;}
+
+.profile-head{display:flex;align-items:center;gap:11px;margin-bottom:14px;}
+.profile-head .big-avatar{width:46px;height:46px;border-radius:50%;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:19px;font-weight:600;}
+.profile-head h3{margin:0;font-size:15px;color:var(--sage-deep);}
+.profile-head .stat{font-size:11px;color:#8b9480;}
+.section-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#8b9480;font-weight:700;margin:14px 0 6px;}
+
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:var(--sage-deep);color:var(--ivory);padding:9px 15px;border-radius:9px;
+  font-size:12px;z-index:100;box-shadow:var(--shadow);max-width:88%;text-align:center;
+}
+.toast.error{background:var(--danger-deep);}
+
+a.contact-link{color:var(--sage-deep);font-weight:700;text-decoration:underline;}
+.footer-note{padding:18px 13px 6px;text-align:center;font-size:10.5px;color:#9aa38c;}
+</style>
+</head>
+<body>
+
+<div id="shell">
+
+  <!-- ===================== SPLASH ===================== -->
+  <div id="splash">
+    <div class="stamp-ring"><span>Sage<br>Library</span></div>
+    <div class="title">Sage Library</div>
+    <div class="sub" data-i18n="appSub">کتێبخانەی گشتی</div>
+  </div>
+
+  <!-- ===================== AUTH ===================== -->
+  <div id="auth-screen" class="hidden">
+    <div class="auth-top-bar">
+      <select class="lang-select" onchange="changeLang(this.value)">
+        <option value="ckb">کوردی (Sorani)</option>
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+    <div class="auth-head">
+      <div class="mark">SL</div>
+      <h1>Sage Library</h1>
+      <p data-i18n="authTagline">کتێبخانەیەک بۆ خوێندنەوە و بڵاوکردنەوەی کتێب</p>
+    </div>
+
+    <div id="auth-msg"></div>
+
+    <div class="tabbar">
+      <button id="tab-login" class="active" data-i18n="tabLogin">Log in</button>
+      <button id="tab-signup" data-i18n="tabSignup">Sign up</button>
+    </div>
+
+    <!-- LOGIN -->
+    <form id="login-form">
+      <div class="field">
+        <label data-i18n="loginLabelId">Email or username</label>
+        <input type="text" id="login-id" data-i18n-placeholder="loginPhId" placeholder="you@example.com or username" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label data-i18n="labelPass">Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" id="login-btn" data-i18n="loginBtn">Log in</button>
+    </form>
+
+    <!-- SIGNUP -->
+    <form id="signup-form" class="hidden">
+      <div class="field">
+        <label data-i18n="labelUsername">Username</label>
+        <input type="text" id="signup-username" data-i18n-placeholder="signupPhUser" placeholder="e.g. sara_reads" required minlength="3">
+      </div>
+      <div class="field">
+        <label data-i18n="labelEmail">Email</label>
+        <input type="email" id="signup-email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label data-i18n="labelPass">Password</label>
+        <input type="password" id="signup-pass" data-i18n-placeholder="signupPhPass" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn btn-primary" id="signup-btn" data-i18n="signupBtn">Create account</button>
+    </form>
+  </div>
+
+  <!-- ===================== MAIN APP ===================== -->
+  <div id="app" class="hidden">
+    <div id="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="mark">SL</div>
+          <div class="brand-text">
+            <div class="name">Sage Library</div>
+            <div class="kur" data-i18n="appSub">کتێبخانەی گشتی</div>
+          </div>
+        </div>
+        <select class="lang-select" onchange="changeLang(this.value)">
+          <option value="ckb">کوردی</option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+        <button class="avatar-btn" id="open-profile">?</button>
+      </div>
+      <div class="search-wrap">
+        <span class="icon">🔍</span>
+        <input type="text" id="search-input" data-i18n-placeholder="searchPh" placeholder="Search by book name or poet…">
+      </div>
+    </div>
+    <div id="feed"></div>
+
+    <div class="footer-note" data-i18n="footerNote">
+      Sage Library · built with care for readers
+    </div>
+  </div>
+
+  <!-- Floating action buttons -->
+  <button class="fab hidden" id="fab-add" title="New post">+</button>
+  <button class="fab-mini hidden" id="fab-note" title="Note">ℹ️</button>
+  <a class="fab-mini hidden" id="fab-contact" href="#" target="_blank" rel="noopener" title="Contact">✉️</a>
+
+</div>
+
+<!-- ===================== MODAL: COMPOSE / EDIT POST ===================== -->
+<div class="overlay hidden" id="compose-overlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="compose-title" data-i18n="newPostTitle">New book post</h2>
+      <button class="close-x" id="compose-close">✕</button>
+    </div>
+    <div id="compose-msg"></div>
+    <form id="compose-form">
+      <div class="cover-preview-wrap">
+        <img id="cover-preview" class="cover-preview" src="" alt="">
+        <div style="flex:1;">
+          <label style="font-size:12px;font-weight:700;color:var(--sage-dark);display:block;margin-bottom:6px;" data-i18n="coverPic">Cover picture</label>
+          <input type="file" id="cover-input" accept="image/*">
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="bookName">Book name</label>
+        <input type="text" id="f-title" required data-i18n-placeholder="phBookName" placeholder="e.g. Diwan of Nali">
+      </div>
+      <div class="field">
+        <label data-i18n="poetName">Poet name</label>
+        <input type="text" id="f-poet" required data-i18n-placeholder="phPoetName" placeholder="e.g. Nali">
+      </div>
+      <div class="field">
+        <label data-i18n="desc">Description</label>
+        <textarea id="f-desc" rows="4" data-i18n-placeholder="phDesc" placeholder="A short description of the book…"></textarea>
+      </div>
+      <div class="field">
+        <label data-i18n="numParts">Number of parts</label>
+        <div class="stepper">
+          <button type="button" id="parts-minus">−</button>
+          <div class="count" id="parts-count">1</div>
+          <button type="button" id="parts-plus">+</button>
+        </div>
+      </div>
+      <div id="parts-uploads"></div>
+      <button type="submit" class="btn btn-primary" id="compose-submit" style="margin-top:8px;" data-i18n="publishBtn">Publish</button>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: PROFILE ===================== -->
+<div class="overlay hidden" id="profile-overlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 data-i18n="profileHeading">Profile</h2>
+      <button class="close-x" id="profile-close">✕</button>
+    </div>
+    <div class="profile-head">
+      <div class="big-avatar" id="profile-avatar">?</div>
+      <div>
+        <h3 id="profile-username">—</h3>
+        <div class="stat" id="profile-post-count">0 posts</div>
+      </div>
+    </div>
+    <div id="profile-msg"></div>
+    <div class="field">
+      <label data-i18n="labelUsername">Username</label>
+      <input type="text" id="profile-username-input" minlength="3">
+    </div>
+    <button class="btn btn-outline" id="save-username-btn" data-i18n="saveUserBtn">Save username</button>
+
+    <div class="section-title" data-i18n="accountSec">Account</div>
+    <button class="btn btn-outline" id="signout-btn" style="margin-bottom:10px;" data-i18n="signOutBtn">Sign out</button>
+    <button class="btn btn-danger" id="delete-account-btn" data-i18n="delAccBtn">Delete my account &amp; data</button>
+    <p style="font-size:11.5px;color:#9aa38c;margin-top:8px;" data-i18n="delAccWarn">This removes your posts, comments, likes and ratings, and signs you out.</p>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NOTE / CONTACT ===================== -->
+<div class="overlay hidden" id="note-overlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 data-i18n="noteHeading">خزمەتگوزاری و ئامانج</h2>
+      <button class="close-x" id="note-close">✕</button>
+    </div>
+    <div class="note-text" data-i18n="noteBody">
+    </div>
+    <a href="#" id="contact-note-link" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;margin-top:16px;" data-i18n="sendDirectMsg">✉️ ڕاستەوخۆ نامە بنێرە</a>
+  </div>
+</div>
+
+<script>
+/* ======================================================================
+   CONFIG & I18N DICTIONARY
+====================================================================== */
+const SUPABASE_URL = 'https://veizdsbewsidhpqkfdhl.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_8hu4U8nFhelK7OvIhuS5VA_jFjXjOyq';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentLang = 'ckb'; // Default Language: Kurdish Sorani
+
+const i18n = {
+  ckb: {
+    appSub: "کتێبخانەی گشتی",
+    authTagline: "کتێبخانەیەک بۆ خوێندنەوە و بڵاوکردنەوەی کتێب",
+    tabLogin: "چوونە ژوورەوە",
+    tabSignup: "خۆتۆمارکردن",
+    loginLabelId: "ئیمەیل یان ناوی بەکارهێنەر",
+    loginPhId: "ئیمەیل یان ناوی بەکارهێنەر بنووسە",
+    labelPass: "وشەی نهێنی",
+    loginBtn: "چوونە ژوورەوە",
+    labelUsername: "ناوی بەکارهێنەر",
+    signupPhUser: "نموونە: sara_reads",
+    labelEmail: "ئیمەیل",
+    signupPhPass: "لانیکەم ٦ پیت یان ژمارە",
+    signupBtn: "دروستکردنی هەژمار",
+    searchPh: "گەڕان بەدوای ناوی کتێب یان نووسەر/شاعیر...",
+    footerNote: "کتێبخانەی سیج · بە خۆشەویستییەوە بۆ خوێنەران دروستکراوە",
+    newPostTitle: "بڵاوکردنەوەی کتێبی نوێ",
+    editPostTitle: "دەستکاری کردنی کتێب",
+    coverPic: "وێنەی بەرگ",
+    bookName: "ناوی کتێب",
+    phBookName: "نموونە: دیوانی نالی",
+    poetName: "ناوی نووسەر / شاعیر",
+    phPoetName: "نموونە: نالی",
+    desc: "پوختە / کورتە",
+    phDesc: "پوختەیەک دەربارەی کتێبەکە...",
+    numParts: "ژمارەی بەشەکان",
+    publishBtn: "بڵاوکردنەوە",
+    saveChangesBtn: "پاشەکەوتکردن",
+    profileHeading: "پڕۆفایل",
+    saveUserBtn: "پاشەکەوتکردنی ناوی بەکارهێنەر",
+    accountSec: "هەژمار",
+    signOutBtn: "چوونە دەرەوە",
+    delAccBtn: "سڕینەوەی هەژمار و زانیارییەکانم",
+    delAccWarn: "ئەم کردارە سەرجەم بڵاوکراوە، لێدوان، لایک و هەڵسەنگاندنەکانت دەسڕێتەوە.",
+    noteHeading: "خزمەتگوزاری و ئامانج",
+    sendDirectMsg: "✉️ ڕاستەوخۆ نامە بنێرە",
+    noBooksYet: "هیچ کتێبێک بەردەست نییە",
+    noBooksMatch: "هیچ کتێبێک نەدۆزرایەوە.",
+    beFirstPost: "یەکەم کەس بە کە کتێب بڵاودەکاتەوە بە داگرتنی دوگمەی +",
+    part: "بەشی",
+    noFiles: "هیچ پەڕگەیەک دانەنراوە",
+    by: "نووسینی/شاعیر",
+    postedBy: "بڵاوکراوەتەوە لەلایەن",
+    edit: "✏️ دەستکاری",
+    delete: "🗑️ سڕینەوە",
+    noCommentsYet: "هیچ لێدوانێک نییە. یەکەم کەس بە!",
+    writeCommentPh: "لێدوانێک بنووسە...",
+    send: "بنێرە",
+    loggingIn: "لە چوونە ژوورەوەدایە...",
+    creatingAcc: "هەژمار دروست دەکرێت...",
+    saving: "پاشەکەوت دەکرێت...",
+    partPdf: "بەشی {n} — پەڕگەی PDF",
+    currentFile: "پەڕگەی ئێستا: part-{n}.pdf (چۆڵی بڵێڵە بۆ هێشتنەوەی)",
+    postsCount: "{n} بڵاوکراوە",
+    confirmDelBook: 'دڵنیایت لە سڕینەوەی کتێبی "{title}"؟',
+    confirmDelAcc: "دڵنیایت لە سڕینەوەی یەکجارەکی هەژمارەکەت؟",
+    noteBody: `خزمەتگوزاری و ئامانجی پروژەکە
+کۆڵەکەی سەرەکی پڕۆژەکەمان ئاسانکاری و ڕەخساندنی دەرفەتە بۆ بەدەستهێنانی سەرچاوە زانستی و ڕۆشنبیرییەکان. ئیمە لێرەین بۆ گەیاندنی مەعریفە بە شێوازێکی مۆدێرن و گونجاو لەگەڵ سەردەم.
+
+دەستڕەسی ئاسان و خێرا
+سەرجەم کتێب و سەرچاوەکان بە فۆرماتی PDF بەردەستکراون، تاوەکو خوێنەران بتوانن بە ئاسانی دایانبەزێنن (Download).
+
+گەشەپێدانی بەردەوام
+هەوڵدەدەین بەردەوام ناوەڕۆکی کتێبخانەی گشتی دەوڵەمەندتر بکەین بە نوێترین و بەپێزترین سەرچاوە ئەکادیمییەکان.
+
+نامەی ئیمە بۆ بەکارهێنەرانی ئازیز
+تیبینییەکی گرنگ: ئەم کتێبخانەی گشتییە هۆکارێکە بۆ بەرزکردنەوەی ئاستی هۆشیاری، پەرەپێدانی توانای تاکەکەسییەکان و خزمەتکردنی زانست. تکایە ئەم سەرچاوانە تەنها بۆ مەبەستی چاکە، فێربوون، و گەشەپێدانی کۆمەڵگەکەتان بەکاربهێنن.
+
+پشتیوانی و پرسیارەکانتان
+بۆ هەر کێشەیەک، پێشنیارێک یاخود پرسیارێک کە هەتانە، دەتوانن لە ڕێگەی بەستەری ئیمەیلی سەر وێبسایتەکە یاخود ڕاستەوخۆ بە دوگمەی خوارەوە نامەمان بۆ بنێرن. ئێمە هەمیشە ئامادەین بۆ وەڵامدانەوە و یارمەتیدانتان.`
+  },
+  ar: {
+    appSub: "المكتبة العامة",
+    authTagline: "مكتبة لقراءة ونشر الكتب",
+    tabLogin: "تسجيل الدخول",
+    tabSignup: "إنشاء حساب",
+    loginLabelId: "البريد الإلكتروني أو اسم المستخدم",
+    loginPhId: "أدخل البريد أو اسم المستخدم",
+    labelPass: "كلمة المرور",
+    loginBtn: "تسجيل الدخول",
+    labelUsername: "اسم المستخدم",
+    signupPhUser: "مثال: sara_reads",
+    labelEmail: "البريد الإلكتروني",
+    signupPhPass: "6 أحرف أو أرقام على الأقل",
+    signupBtn: "إنشاء حساب",
+    searchPh: "البحث باسم الكتاب أو الكاتب/الشاعر...",
+    footerNote: "مكتبة سيج · صُنعت بحب للقراء",
+    newPostTitle: "نشر كتاب جديد",
+    editPostTitle: "تعديل كتاب",
+    coverPic: "صورة الغلاف",
+    bookName: "اسم الكتاب",
+    phBookName: "مثال: ديوان نالي",
+    poetName: "اسم الكاتب / الشاعر",
+    phPoetName: "مثال: نالي",
+    desc: "الوصف / نبذة",
+    phDesc: "نبذة قصيرة عن الكتاب...",
+    numParts: "عدد الأجزاء",
+    publishBtn: "نشر",
+    saveChangesBtn: "حفظ التغييرات",
+    profileHeading: "الملف الشخصي",
+    saveUserBtn: "حفظ اسم المستخدم",
+    accountSec: "الحساب",
+    signOutBtn: "تسجيل الخروج",
+    delAccBtn: "حذف حسابي وبياناتي",
+    delAccWarn: "سيؤدي هذا إلى حذف منشوراتك وتعليقاتك وإعجاباتك وتقييماتك نهائيًا.",
+    noteHeading: "الخدمة والهدف",
+    sendDirectMsg: "✉️ إرسال رسالة مباشرة",
+    noBooksYet: "لا توجد كتب بعد",
+    noBooksMatch: "لم يتم العثور على نتائج للبحث.",
+    beFirstPost: "كن أول من ينشر كتاباً بالضغط على زر +",
+    part: "الجزء",
+    noFiles: "لا توجد ملفات مرفقة",
+    by: "تأليف/شاعر",
+    postedBy: "تم النشر بواسطة",
+    edit: "✏️ تعديل",
+    delete: "🗑️ حذف",
+    noCommentsYet: "لا توجد تعليقات بعد. كن أول المعلقين!",
+    writeCommentPh: "اكتب تعليقاً...",
+    send: "إرسال",
+    loggingIn: "جاري تسجيل الدخول...",
+    creatingAcc: "جاري إنشاء الحساب...",
+    saving: "جاري الحفظ...",
+    partPdf: "الجزء {n} — ملف PDF",
+    currentFile: "الملف الحالي: part-{n}.pdf (اتركه فارغاً للإبقاء عليه)",
+    postsCount: "{n} منشورات",
+    confirmDelBook: 'هل أنت تأكد من حذف كتاب "{title}"؟',
+    confirmDelAcc: "هل أنت متأكد من حذف حسابك نهائياً؟",
+    noteBody: `خدمة وهدف المشروع
+الركيزة الأساسية لمشروعنا هي تسهيل وتوفير الفرص للحصول على المصادر العلمية والثقافية. نحن هنا لنشر المعرفة بطريقة حديثة ومناسبة للعصر.
+
+وصول سريع وسهل
+جميع الكتب والمصادر متاحة بصيغة PDF ليتسنى للقراء تحميلها بسهولة.
+
+تطوير مستمر
+نسعى باستمرار لتنمية محتوى المكتبة العامة بأحدث وأثرى المصادر الأكاديمية.
+
+رسالتنا للمستخدمين الأعزاء
+ملاحظة مهمة: هذه المكتبة العامة هي وسيلة لرفع مستوى الوعي وتطوير القدرات الفردية وخدمة العلم. يرجى استخدام هذه المصادر فقط لأغراض الخير والتعلم وتطوير مجتمعكم.
+
+الدعم والاستفسارات
+ لأي مشكلة أو اقتراح أو سؤال، يمكنك التواصل معنا عبر رابط البريد الإلكتروني أو مباشرة عبر الزر أدناه.`
+  },
+  en: {
+    appSub: "Public Library",
+    authTagline: "A library for reading and sharing books",
+    tabLogin: "Log in",
+    tabSignup: "Sign up",
+    loginLabelId: "Email or username",
+    loginPhId: "you@example.com or username",
+    labelPass: "Password",
+    loginBtn: "Log in",
+    labelUsername: "Username",
+    signupPhUser: "e.g. sara_reads",
+    labelEmail: "Email",
+    signupPhPass: "At least 6 characters",
+    signupBtn: "Create account",
+    searchPh: "Search by book name or poet…",
+    footerNote: "Sage Library · built with care for readers",
+    newPostTitle: "New book post",
+    editPostTitle: "Edit book post",
+    coverPic: "Cover picture",
+    bookName: "Book name",
+    phBookName: "e.g. Diwan of Nali",
+    poetName: "Poet name",
+    phPoetName: "e.g. Nali",
+    desc: "Description",
+    phDesc: "A short description of the book…",
+    numParts: "Number of parts",
+    publishBtn: "Publish",
+    saveChangesBtn: "Save changes",
+    profileHeading: "Profile",
+    saveUserBtn: "Save username",
+    accountSec: "Account",
+    signOutBtn: "Sign out",
+    delAccBtn: "Delete my account & data",
+    delAccWarn: "This removes your posts, comments, likes and ratings, and signs you out.",
+    noteHeading: "Services & Mission",
+    sendDirectMsg: "✉️ Send direct email",
+    noBooksYet: "No books yet",
+    noBooksMatch: "Nothing matches your search.",
+    beFirstPost: "Be the first to post a book with the + button.",
+    part: "Part",
+    noFiles: "No files uploaded",
+    by: "by",
+    postedBy: "posted by",
+    edit: "✏️ Edit",
+    delete: "🗑️ Delete",
+    noCommentsYet: "No comments yet. Say something kind!",
+    writeCommentPh: "Write a comment…",
+    send: "Send",
+    loggingIn: "Logging in…",
+    creatingAcc: "Creating account…",
+    saving: "Saving…",
+    partPdf: "Part {n} — PDF file",
+    currentFile: "Current file: part-{n}.pdf (leave empty to keep it)",
+    postsCount: "{n} posts",
+    confirmDelBook: 'Delete "{title}"? This can\'t be undone.',
+    confirmDelAcc: "This will permanently delete your posts, comments, likes and ratings. Continue?",
+    noteBody: `Services & Project Mission
+The core foundation of our project is to facilitate access to scientific and cultural resources. We are here to deliver knowledge in a modern, accessible way.
+
+Quick & Easy Access
+All books and resources are provided in PDF format so readers can easily download them.
+
+Continuous Growth
+We strive to constantly enrich the library with the latest academic sources.
+
+Note to Our Readers
+This public library is a tool to raise awareness and support community development. Please use these resources solely for education and personal growth.`
+  }
+};
+
+function changeLang(lang) {
+  currentLang = lang;
+  const isRtl = (lang === 'ckb' || lang === 'ar');
+  document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+  document.documentElement.lang = lang;
+
+  // Update select elements value
+  $all('.lang-select').forEach(sel => sel.value = lang);
+
+  // Apply basic texts
+  $all('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if(i18n[lang][key]) el.textContent = i18n[lang][key];
+  });
+
+  // Apply placeholders
+  $all('[data-i18n-placeholder]').forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    if(i18n[lang][key]) el.placeholder = i18n[lang][key];
+  });
+
+  // Dynamic updates
+  const composeTitle = $('#compose-title');
+  if (composeTitle) {
+    composeTitle.textContent = state.editingBookId ? t('editPostTitle') : t('newPostTitle');
+  }
+  const composeBtn = $('#compose-submit');
+  if (composeBtn) {
+    composeBtn.textContent = state.editingBookId ? t('saveChangesBtn') : t('publishBtn');
+  }
+
+  // Re-render UI elements
+  if (state.books) renderFeed();
+  if (state.profile) updateProfileModalText();
+  renderPartsUploads();
+}
+
+function t(key, vars = {}) {
+  let str = (i18n[currentLang] && i18n[currentLang][key]) || i18n['en'][key] || key;
+  for(let k in vars) str = str.replace(`{${k}}`, vars[k]);
+  return str;
+}
+
+/* ======================================================================
+   STATE
+====================================================================== */
+let state = {
+  session: null,
+  profile: null,
+  books: [],          
+  statsMap: {},       
+  myLikes: new Set(), 
+  myRatings: {},      
+  openComments: new Set(), 
+  commentsCache: {},  
+  editingBookId: null 
+};
+
+/* ======================================================================
+   HELPERS
+====================================================================== */
+function $(sel){ return document.querySelector(sel); }
+function $all(sel){ return Array.from(document.querySelectorAll(sel)); }
+function escapeHtml(str){
+  if(str===null || str===undefined) return '';
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function initials(name){
+  if(!name) return '?';
+  return name.trim().slice(0,2).toUpperCase();
+}
+function showToast(message, isError){
+  const t = document.createElement('div');
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.textContent = message;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.remove(); }, 3200);
+}
+function pathFromPublicUrl(url, bucket){
+  if(!url) return null;
+  const marker = '/object/public/' + bucket + '/';
+  const idx = url.indexOf(marker);
+  if(idx === -1) return null;
+  try{ return decodeURIComponent(url.slice(idx + marker.length)); }catch(e){ return url.slice(idx+marker.length); }
+}
+function fileExt(file){
+  const parts = file.name.split('.');
+  return parts.length > 1 ? parts.pop().toLowerCase() : 'dat';
+}
+
+/* ======================================================================
+   SPLASH -> AUTH / APP
+====================================================================== */
+async function boot(){
+  changeLang('ckb'); // Apply default Kurdish Sorani
+
+  const { data: { session } } = await sb.auth.getSession();
+  state.session = session;
+
+  setTimeout(async () => {
+    $('#splash').classList.add('fade-out');
+    if(session){
+      await afterLogin();
+    } else {
+      $('#auth-screen').classList.remove('hidden');
+    }
+  }, 1600);
+}
+
+sb.auth.onAuthStateChange(async (event, session) => {
+  state.session = session;
+  if(event === 'SIGNED_IN' && !$('#app').classList.contains('hidden') === false){
+    if(!$('#splash').classList.contains('fade-out')) return; 
+    await afterLogin();
+  }
+  if(event === 'SIGNED_OUT'){
+    $('#app').classList.add('hidden');
+    $('#fab-add').classList.add('hidden');
+    $('#fab-note').classList.add('hidden');
+    $('#fab-contact').classList.add('hidden');
+    $('#auth-screen').classList.remove('hidden');
+  }
+});
+
+async function afterLogin(){
+  await ensureProfile();
+  $('#auth-screen').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#fab-add').classList.remove('hidden');
+  $('#fab-note').classList.remove('hidden');
+  $('#fab-contact').classList.remove('hidden');
+  updateAvatarButtons();
+  await loadFeed();
+}
+
+async function ensureProfile(){
+  const uid = state.session.user.id;
+  let { data: profile } = await sb.from('profiles').select('*').eq('id', uid).maybeSingle();
+  if(!profile){
+    const base = (state.session.user.user_metadata && state.session.user.user_metadata.username)
+      || (state.session.user.email ? state.session.user.email.split('@')[0] : 'reader');
+    const { data: created } = await sb.from('profiles').insert({ id: uid, username: base }).select().maybeSingle();
+    profile = created;
+  }
+  state.profile = profile;
+}
+
+function updateAvatarButtons(){
+  const letters = initials(state.profile ? state.profile.username : '?');
+  $('#open-profile').textContent = letters;
+}
+
+/* ======================================================================
+   AUTH: TABS
+====================================================================== */
+$('#tab-login').addEventListener('click', () => {
+  $('#tab-login').classList.add('active');
+  $('#tab-signup').classList.remove('active');
+  $('#login-form').classList.remove('hidden');
+  $('#signup-form').classList.add('hidden');
+  $('#auth-msg').innerHTML = '';
+});
+$('#tab-signup').addEventListener('click', () => {
+  $('#tab-signup').classList.add('active');
+  $('#tab-login').classList.remove('active');
+  $('#signup-form').classList.remove('hidden');
+  $('#login-form').classList.add('hidden');
+  $('#auth-msg').innerHTML = '';
+});
+
+function authMsg(text, isError){
+  $('#auth-msg').innerHTML = `<div class="msg ${isError?'error':'ok'}">${escapeHtml(text)}</div>`;
+}
+
+/* ======================================================================
+   AUTH: LOGIN (email or username)
+====================================================================== */
+$('#login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#login-btn');
+  btn.disabled = true; btn.textContent = t('loggingIn');
+  $('#auth-msg').innerHTML = '';
+
+  try{
+    const idValue = $('#login-id').value.trim();
+    const password = $('#login-pass').value;
+    let email = idValue;
+
+    if(!idValue.includes('@')){
+      const { data: foundEmail, error: rpcErr } = await sb.rpc('get_email_by_username', { uname: idValue });
+      if(rpcErr || !foundEmail){
+        throw new Error('No account found for that username.');
+      }
+      email = foundEmail;
+    }
+
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if(error) throw error;
+
+    await afterLogin();
+  }catch(err){
+    authMsg(err.message || 'Could not log in.', true);
+  }finally{
+    btn.disabled = false; btn.textContent = t('loginBtn');
+  }
+});
+
+/* ======================================================================
+   AUTH: SIGN UP
+====================================================================== */
+$('#signup-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#signup-btn');
+  btn.disabled = true; btn.textContent = t('creatingAcc');
+  $('#auth-msg').innerHTML = '';
+
+  try{
+    const username = $('#signup-username').value.trim();
+    const email = $('#signup-email').value.trim();
+    const password = $('#signup-pass').value;
+
+    if(username.length < 3) throw new Error('Username must be at least 3 characters.');
+
+    const { data, error } = await sb.auth.signUp({
+      email, password, options: { data: { username } }
+    });
+    if(error) throw error;
+
+    if(data.session){
+      await afterLogin();
+    } else {
+      authMsg('Account created! Check your email to confirm, then log in.', false);
+      $('#tab-login').click();
+    }
+  }catch(err){
+    authMsg(err.message || 'Could not create account.', true);
+  }finally{
+    btn.disabled = false; btn.textContent = t('signupBtn');
+  }
+});
+
+/* ======================================================================
+   FEED: LOAD
+====================================================================== */
+async function loadFeed(){
+  try{
+    const uid = state.session.user.id;
+
+    const [{ data: books, error: booksErr }, { data: stats }, { data: myLikes }, { data: myRatings }] = await Promise.all([
+      sb.from('books').select('*, owner:profiles(id,username), book_parts(*)').order('created_at', { ascending:false }),
+      sb.from('book_stats').select('*'),
+      sb.from('likes').select('book_id').eq('user_id', uid),
+      sb.from('ratings').select('book_id, rating').eq('user_id', uid)
+    ]);
+    if(booksErr) throw booksErr;
+
+    state.books = books || [];
+    state.statsMap = {};
+    (stats||[]).forEach(s => state.statsMap[s.book_id] = s);
+    state.myLikes = new Set((myLikes||[]).map(l => l.book_id));
+    state.myRatings = {};
+    (myRatings||[]).forEach(r => state.myRatings[r.book_id] = r.rating);
+
+    renderFeed();
+  }catch(err){
+    showToast(err.message || 'Could not load the library.', true);
+  }
+}
+
+function filteredBooks(){
+  const q = ($('#search-input').value || '').trim().toLowerCase();
+  if(!q) return state.books;
+  return state.books.filter(b =>
+    (b.title||'').toLowerCase().includes(q) || (b.poet||'').toLowerCase().includes(q)
+  );
+}
+
+/* ======================================================================
+   FEED: RENDER
+====================================================================== */
+function renderFeed(){
+  const list = filteredBooks();
+  const feed = $('#feed');
+
+  if(list.length === 0){
+    feed.innerHTML = `
+      <div class="empty-state">
+        <div class="big">📚</div>
+        <h3>${t('noBooksYet')}</h3>
+        <p>${$('#search-input').value.trim() ? t('noBooksMatch') : t('beFirstPost')}</p>
+      </div>`;
+    return;
+  }
+
+  feed.innerHTML = list.map(renderCard).join('');
+
+  list.forEach(book => {
+    const id = book.id;
+    const card = document.getElementById('card-' + id);
+    if(!card) return;
+
+    const likeBtn = card.querySelector('.like-btn');
+    if(likeBtn) likeBtn.addEventListener('click', () => toggleLike(id));
+
+    const commentBtn = card.querySelector('.comment-toggle-btn');
+    if(commentBtn) commentBtn.addEventListener('click', () => toggleComments(id));
+
+    card.querySelectorAll('.star').forEach(starEl => {
+      starEl.addEventListener('click', () => setRating(id, parseInt(starEl.dataset.value,10)));
+    });
+
+    const editBtn = card.querySelector('.edit-btn');
+    if(editBtn) editBtn.addEventListener('click', () => openComposeForEdit(book));
+
+    const delBtn = card.querySelector('.delete-btn');
+    if(delBtn) delBtn.addEventListener('click', () => deleteBook(book));
+
+    const cform = card.querySelector('.comment-form');
+    if(cform){
+      cform.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = cform.querySelector('input');
+        const val = input.value.trim();
+        if(!val) return;
+        addComment(id, val);
+        input.value = '';
+      });
+    }
+
+    if(state.openComments.has(id)){
+      renderComments(id);
+    }
+  });
+}
+
+function renderCard(book){
+  const stats = state.statsMap[book.id] || { likes_count:0, comments_count:0, avg_rating:0, ratings_count:0 };
+  const isOwner = state.profile && book.owner_id === state.profile.id;
+  const liked = state.myLikes.has(book.id);
+  const myRating = state.myRatings[book.id] || 0;
+  const ownerName = book.owner ? book.owner.username : 'unknown';
+
+  const parts = (book.book_parts || []).slice().sort((a,b)=>a.part_number-b.part_number);
+  const partsHtml = parts.length
+    ? parts.map(p => `<a class="part-chip" href="${p.pdf_url}" target="_blank" rel="noopener" download>📄 ${t('part')} ${p.part_number} <span class="dl">⬇</span></a>`).join('')
+    : `<span style="font-size:12px;color:#9aa38c;">${t('noFiles')}</span>`;
+
+  const coverHtml = book.cover_url
+    ? `<img class="cover" src="${book.cover_url}" alt="${escapeHtml(book.title)} cover">`
+    : `<div class="cover placeholder">📕</div>`;
+
+  const starsHtml = [1,2,3,4,5].map(n =>
+    `<span class="star ${n<=myRating?'filled':''}" data-value="${n}">★</span>`
+  ).join('');
+
+  const ownerActions = isOwner ? `
+    <div class="owner-actions">
+      <button class="icon-btn edit-btn">${t('edit')}</button>
+      <button class="icon-btn danger delete-btn">${t('delete')}</button>
+    </div>` : '';
+
+  return `
+  <div class="card" id="card-${book.id}">
+    <div class="perf"></div>
+    <div class="call-number">PT.${parts.length}</div>
+    <div class="card-body">
+      <div class="card-top">
+        ${coverHtml}
+        <div class="card-meta">
+          <div class="book-title">${escapeHtml(book.title)}</div>
+          <div class="poet">${t('by')} ${escapeHtml(book.poet)}</div>
+          <p class="desc">${escapeHtml(book.description || '')}</p>
+          <div class="owner-row">
+            <span class="u-avatar">${initials(ownerName)}</span>
+            <span>${t('postedBy')} ${escapeHtml(ownerName)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="parts-row">${partsHtml}</div>
+
+      <div class="stats-row">
+        <button class="stat-btn like-btn ${liked?'liked':''}">${liked?'❤️':'🤍'} ${stats.likes_count}</button>
+        <button class="stat-btn comment-toggle-btn">💬 ${stats.comments_count}</button>
+        <div class="stars">${starsHtml}<span class="rating-count">${stats.avg_rating>0?stats.avg_rating:'–'} (${stats.ratings_count})</span></div>
+      </div>
+
+      ${ownerActions}
+    </div>
+
+    <div class="comments-panel ${state.openComments.has(book.id)?'open':''}" id="comments-${book.id}">
+      <div class="comments-list" id="comments-list-${book.id}">...</div>
+      <form class="comment-form">
+        <input type="text" placeholder="${t('writeCommentPh')}" maxlength="500">
+        <button type="submit">${t('send')}</button>
+      </form>
+    </div>
+  </div>`;
+}
+
+/* ======================================================================
+   LIKES
+====================================================================== */
+async function toggleLike(bookId){
+  const uid = state.session.user.id;
+  const wasLiked = state.myLikes.has(bookId);
+
+  if(wasLiked){ state.myLikes.delete(bookId); }
+  else{ state.myLikes.add(bookId); }
+  const s = state.statsMap[bookId] || { likes_count:0, comments_count:0, avg_rating:0, ratings_count:0 };
+  s.likes_count = Math.max(0, s.likes_count + (wasLiked ? -1 : 1));
+  state.statsMap[bookId] = s;
+  renderFeed();
+
+  try{
+    if(wasLiked){
+      const { error } = await sb.from('likes').delete().eq('book_id', bookId).eq('user_id', uid);
+      if(error) throw error;
+    }else{
+      const { error } = await sb.from('likes').insert({ book_id: bookId, user_id: uid });
+      if(error) throw error;
+    }
+  }catch(err){
+    showToast('Could not update like.', true);
+    await loadFeed();
+  }
+}
+
+/* ======================================================================
+   RATINGS
+====================================================================== */
+async function setRating(bookId, value){
+  const uid = state.session.user.id;
+  const prev = state.myRatings[bookId];
+  state.myRatings[bookId] = value;
+  renderFeed();
+
+  try{
+    const { error } = await sb.from('ratings').upsert(
+      { book_id: bookId, user_id: uid, rating: value },
+      { onConflict: 'book_id,user_id' }
+    );
+    if(error) throw error;
+
+    const { data: freshStats } = await sb.from('book_stats').select('*').eq('book_id', bookId).maybeSingle();
+    if(freshStats) state.statsMap[bookId] = freshStats;
+    renderFeed();
+  }catch(err){
+    state.myRatings[bookId] = prev;
+    showToast('Could not save your rating.', true);
+    renderFeed();
+  }
+}
+
+/* ======================================================================
+   COMMENTS
+====================================================================== */
+async function toggleComments(bookId){
+  if(state.openComments.has(bookId)){
+    state.openComments.delete(bookId);
+  }else{
+    state.openComments.add(bookId);
+    await fetchComments(bookId);
+  }
+  renderFeed();
+}
+
+async function fetchComments(bookId){
+  const { data, error } = await sb.from('comments')
+    .select('*, user:profiles(username)')
+    .eq('book_id', bookId)
+    .order('created_at', { ascending:true });
+  if(error){ showToast('Could not load comments.', true); return; }
+  state.commentsCache[bookId] = data || [];
+  renderComments(bookId);
+}
+
+function renderComments(bookId){
+  const container = document.getElementById('comments-list-' + bookId);
+  if(!container) return;
+  const list = state.commentsCache[bookId] || [];
+  if(list.length === 0){
+    container.innerHTML = `<p style="font-size:12.5px;color:#9aa38c;">${t('noCommentsYet')}</p>`;
+    return;
+  }
+  container.innerHTML = list.map(c => {
+    const uname = c.user ? c.user.username : 'unknown';
+    const mine = state.profile && c.user_id === state.profile.id;
+    return `
+    <div class="comment">
+      <div class="u-avatar">${initials(uname)}</div>
+      <div class="comment-body">
+        <div class="cu">${escapeHtml(uname)}</div>
+        <div class="ct">${escapeHtml(c.content)}</div>
+      </div>
+      ${mine ? `<button class="comment-del" data-id="${c.id}" data-book="${bookId}">✕</button>` : ''}
+    </div>`;
+  }).join('');
+
+  container.querySelectorAll('.comment-del').forEach(btn => {
+    btn.addEventListener('click', () => deleteComment(btn.dataset.book, btn.dataset.id));
+  });
+}
+
+async function addComment(bookId, content){
+  const uid = state.session.user.id;
+  try{
+    const { error } = await sb.from('comments').insert({ book_id: bookId, user_id: uid, content });
+    if(error) throw error;
+    const s = state.statsMap[bookId] || { likes_count:0, comments_count:0, avg_rating:0, ratings_count:0 };
+    s.comments_count += 1;
+    state.statsMap[bookId] = s;
+    await fetchComments(bookId);
+    renderFeed();
+  }catch(err){
+    showToast('Could not post comment.', true);
+  }
+}
+
+async function deleteComment(bookId, commentId){
+  try{
+    const { error } = await sb.from('comments').delete().eq('id', commentId);
+    if(error) throw error;
+    const s = state.statsMap[bookId];
+    if(s) s.comments_count = Math.max(0, s.comments_count - 1);
+    await fetchComments(bookId);
+    renderFeed();
+  }catch(err){
+    showToast('Could not delete comment.', true);
+  }
+}
+
+/* ======================================================================
+   SEARCH
+====================================================================== */
+$('#search-input').addEventListener('input', () => renderFeed());
+
+/* ======================================================================
+   COMPOSE MODAL
+====================================================================== */
+let coverFile = null;
+let partFiles = {}; 
+
+function openComposeForNew(){
+  state.editingBookId = null;
+  coverFile = null;
+  partFiles = {};
+  $('#compose-title').textContent = t('newPostTitle');
+  $('#compose-submit').textContent = t('publishBtn');
+  $('#compose-msg').innerHTML = '';
+  $('#f-title').value = '';
+  $('#f-poet').value = '';
+  $('#f-desc').value = '';
+  $('#cover-preview').src = '';
+  $('#cover-preview').style.display = 'none';
+  $('#cover-input').value = '';
+  setPartsCount(1, {});
+  $('#compose-overlay').classList.remove('hidden');
+}
+
+function openComposeForEdit(book){
+  state.editingBookId = book.id;
+  coverFile = null;
+  partFiles = {};
+  $('#compose-title').textContent = t('editPostTitle');
+  $('#compose-submit').textContent = t('saveChangesBtn');
+  $('#compose-msg').innerHTML = '';
+  $('#f-title').value = book.title;
+  $('#f-poet').value = book.poet;
+  $('#f-desc').value = book.description || '';
+  if(book.cover_url){
+    $('#cover-preview').src = book.cover_url;
+    $('#cover-preview').style.display = 'block';
+  }else{
+    $('#cover-preview').style.display = 'none';
+  }
+  $('#cover-input').value = '';
+
+  const existingParts = {};
+  (book.book_parts||[]).forEach(p => existingParts[p.part_number] = p);
+  setPartsCount(book.parts_count || (book.book_parts||[]).length || 1, existingParts);
+
+  $('#compose-overlay').classList.remove('hidden');
+}
+
+$('#fab-add').addEventListener('click', openComposeForNew);
+$('#compose-close').addEventListener('click', () => $('#compose-overlay').classList.add('hidden'));
+
+$('#cover-input').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  coverFile = file;
+  const reader = new FileReader();
+  reader.onload = () => {
+    $('#cover-preview').src = reader.result;
+    $('#cover-preview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+
+let currentPartsCount = 1;
+let existingPartsRef = {};
+
+function setPartsCount(n, existingParts){
+  currentPartsCount = Math.max(1, Math.min(20, n));
+  existingPartsRef = existingParts || existingPartsRef;
+  $('#parts-count').textContent = currentPartsCount;
+  renderPartsUploads();
+}
+
+function renderPartsUploads(){
+  const wrap = $('#parts-uploads');
+  if (!wrap) return;
+  let html = '';
+  for(let n=1; n<=currentPartsCount; n++){
+    const existing = existingPartsRef[n];
+    html += `
+    <div class="part-upload">
+      <label>${t('partPdf', {n})}</label>
+      <input type="file" accept="application/pdf" data-part="${n}" class="part-file-input">
+      ${existing ? `<div class="existing">${t('currentFile', {n})}</div>` : ''}
+    </div>`;
+  }
+  wrap.innerHTML = html;
+  wrap.querySelectorAll('.part-file-input').forEach(input => {
+    input.addEventListener('change', (e) => {
+      const n = parseInt(input.dataset.part, 10);
+      if(e.target.files[0]) partFiles[n] = e.target.files[0];
+      else delete partFiles[n];
+    });
+  });
+}
+
+$('#parts-minus').addEventListener('click', () => setPartsCount(currentPartsCount - 1));
+$('#parts-plus').addEventListener('click', () => setPartsCount(currentPartsCount + 1));
+
+/* ======================================================================
+   COMPOSE MODAL SUBMIT
+====================================================================== */
+$('#compose-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#compose-submit');
+  btn.disabled = true;
+  const originalLabel = btn.textContent;
+  btn.textContent = t('saving');
+  $('#compose-msg').innerHTML = '';
+
+  try{
+    const uid = state.session.user.id;
+    const title = $('#f-title').value.trim();
+    const poet = $('#f-poet').value.trim();
+    const description = $('#f-desc').value.trim();
+
+    if(!title || !poet) throw new Error('Please fill in required fields.');
+
+    if(state.editingBookId){
+      await saveEditedBook(uid, state.editingBookId, title, poet, description);
+      showToast('Post updated.');
+    }else{
+      if(!partFiles[1]) throw new Error('Please upload a PDF for Part 1.');
+      await createNewBook(uid, title, poet, description);
+      showToast('Book posted!');
+    }
+
+    $('#compose-overlay').classList.add('hidden');
+    await loadFeed();
+  }catch(err){
+    $('#compose-msg').innerHTML = `<div class="msg error">${escapeHtml(err.message || 'Something went wrong.')}</div>`;
+  }finally{
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
+});
+
+async function createNewBook(uid, title, poet, description){
+  const { data: newBook, error: insertErr } = await sb.from('books')
+    .insert({ owner_id: uid, title, poet, description, parts_count: currentPartsCount })
+    .select().single();
+  if(insertErr) throw insertErr;
+  const bookId = newBook.id;
+
+  if(coverFile){
+    const path = `${uid}/${bookId}/cover-${Date.now()}.${fileExt(coverFile)}`;
+    const { error: upErr } = await sb.storage.from('covers').upload(path, coverFile, { upsert:true });
+    if(upErr) throw upErr;
+    const { data: pub } = sb.storage.from('covers').getPublicUrl(path);
+    await sb.from('books').update({ cover_url: pub.publicUrl }).eq('id', bookId);
+  }
+
+  for(let n=1; n<=currentPartsCount; n++){
+    const file = partFiles[n];
+    if(!file) continue; 
+    const path = `${uid}/${bookId}/part-${n}.pdf`;
+    const { error: upErr } = await sb.storage.from('pdfs').upload(path, file, { upsert:true });
+    if(upErr) throw upErr;
+    const { data: pub } = sb.storage.from('pdfs').getPublicUrl(path);
+    const { error: partErr } = await sb.from('book_parts').insert({
+      book_id: bookId, part_number: n, pdf_url: pub.publicUrl, pdf_path: path
+    });
+    if(partErr) throw partErr;
+  }
+}
+
+async function saveEditedBook(uid, bookId, title, poet, description){
+  const book = state.books.find(b => b.id === bookId);
+  const oldParts = (book.book_parts||[]).slice();
+  const oldCount = oldParts.length;
+
+  const updatePayload = { title, poet, description, parts_count: currentPartsCount, updated_at: new Date().toISOString() };
+
+  if(coverFile){
+    const path = `${uid}/${bookId}/cover-${Date.now()}.${fileExt(coverFile)}`;
+    const { error: upErr } = await sb.storage.from('covers').upload(path, coverFile, { upsert:true });
+    if(upErr) throw upErr;
+    const { data: pub } = sb.storage.from('covers').getPublicUrl(path);
+    updatePayload.cover_url = pub.publicUrl;
+  }
+
+  const { error: updErr } = await sb.from('books').update(updatePayload).eq('id', bookId);
+  if(updErr) throw updErr;
+
+  for(let n=1; n<=currentPartsCount; n++){
+    const file = partFiles[n];
+    const existing = oldParts.find(p => p.part_number === n);
+    if(!file && existing) continue; 
+    if(!file && !existing) throw new Error(`Please upload a PDF for Part ${n}.`);
+
+    const path = `${uid}/${bookId}/part-${n}.pdf`;
+    const { error: upErr } = await sb.storage.from('pdfs').upload(path, file, { upsert:true });
+    if(upErr) throw upErr;
+    const { data: pub } = sb.storage.from('pdfs').getPublicUrl(path);
+
+    const { error: partErr } = await sb.from('book_parts').upsert(
+      { book_id: bookId, part_number: n, pdf_url: pub.publicUrl, pdf_path: path },
+      { onConflict: 'book_id,part_number' }
+    );
+    if(partErr) throw partErr;
+  }
+
+  for(let n=currentPartsCount+1; n<=oldCount; n++){
+    const existing = oldParts.find(p => p.part_number === n);
+    if(existing){
+      await sb.storage.from('pdfs').remove([existing.pdf_path]);
+      await sb.from('book_parts').delete().eq('id', existing.id);
+    }
+  }
+}
+
+/* ======================================================================
+   DELETE BOOK
+====================================================================== */
+async function deleteBook(book){
+  if(!confirm(t('confirmDelBook', {title: book.title}))) return;
+  try{
+    const pdfPaths = (book.book_parts||[]).map(p => p.pdf_path).filter(Boolean);
+    if(pdfPaths.length) await sb.storage.from('pdfs').remove(pdfPaths);
+
+    const coverPath = pathFromPublicUrl(book.cover_url, 'covers');
+    if(coverPath) await sb.storage.from('covers').remove([coverPath]);
+
+    const { error } = await sb.from('books').delete().eq('id', book.id);
+    if(error) throw error;
+
+    showToast('Post deleted.');
+    await loadFeed();
+  }catch(err){
+    showToast('Could not delete post.', true);
+  }
+}
+
+/* ======================================================================
+   PROFILE MODAL
+====================================================================== */
+function updateProfileModalText(){
+  if(!state.profile) return;
+  $('#profile-avatar').textContent = initials(state.profile.username);
+  $('#profile-username').textContent = state.profile.username;
+  $('#profile-username-input').value = state.profile.username;
+  const myCount = state.books.filter(b => b.owner_id === state.profile.id).length;
+  $('#profile-post-count').textContent = t('postsCount', {n: myCount});
+}
+
+$('#open-profile').addEventListener('click', () => {
+  $('#profile-msg').innerHTML = '';
+  updateProfileModalText();
+  $('#profile-overlay').classList.remove('hidden');
+});
+$('#profile-close').addEventListener('click', () => $('#profile-overlay').classList.add('hidden'));
+
+$('#save-username-btn').addEventListener('click', async () => {
+  const newName = $('#profile-username-input').value.trim();
+  if(newName.length < 3){
+    $('#profile-msg').innerHTML = `<div class="msg error">Username must be at least 3 characters.</div>`;
+    return;
+  }
+  try{
+    const { error } = await sb.from('profiles').update({ username: newName }).eq('id', state.profile.id);
+    if(error) throw error;
+    state.profile.username = newName;
+    $('#profile-username').textContent = newName;
+    updateAvatarButtons();
+    $('#profile-msg').innerHTML = `<div class="msg ok">Username updated.</div>`;
+    await loadFeed();
+  }catch(err){
+    $('#profile-msg').innerHTML = `<div class="msg error">${escapeHtml(err.message || 'That username may already be taken.')}</div>`;
+  }
+});
+
+$('#signout-btn').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  $('#profile-overlay').classList.add('hidden');
+});
+
+$('#delete-account-btn').addEventListener('click', async () => {
+  if (!confirm(t('confirmDelAcc'))) return;
+
+  try {
+    const uid = state.profile.id;
+    const myBooks = state.books.filter(b => b.owner_id === uid);
+
+    // 1. Clean up Storage files (Covers & PDFs)
+    for (const book of myBooks) {
+      const pdfPaths = (book.book_parts || []).map(p => p.pdf_path).filter(Boolean);
+      if (pdfPaths.length) await sb.storage.from('pdfs').remove(pdfPaths);
+
+      const coverPath = pathFromPublicUrl(book.cover_url, 'covers');
+      if (coverPath) await sb.storage.from('covers').remove([coverPath]);
+    }
+
+    // 2. Call the RPC function to delete the auth account 
+    // (Database CASCADE handles deleting profiles, books, comments, ratings & likes automatically!)
+    const { error } = await sb.rpc('delete_user_account');
+    if (error) throw error;
+
+    // 3. Sign out on client side
+    await sb.auth.signOut();
+
+    $('#profile-overlay').classList.add('hidden');
+    showToast('Your account data was removed.');
+  } catch (err) {
+    showToast(err.message || 'Could not fully delete your account.', true);
+  }
+});
+
+/* ======================================================================
+   NOTE MODAL
+====================================================================== */
+function openNote(){ $('#note-overlay').classList.remove('hidden'); }
+$('#fab-note').addEventListener('click', openNote);
+$('#note-close').addEventListener('click', () => $('#note-overlay').classList.add('hidden'));
+
+/* ======================================================================
+   CONTACT
+====================================================================== */
+function gmailComposeUrl(subject){
+  return 'https://mail.google.com/mail/?view=cm&fs=1&to=ayocontact33@gmail.com&su=' + encodeURIComponent(subject);
+}
+const contactHref = gmailComposeUrl('Sage Library question');
+$('#fab-contact').href = contactHref;
+$('#contact-note-link').href = contactHref;
+
+/* ======================================================================
+   BACKDROP CLOSE
+====================================================================== */
+$all('.overlay').forEach(ov => {
+  ov.addEventListener('click', (e) => { if(e.target === ov) ov.classList.add('hidden'); });
+});
+
+/* ======================================================================
+   INIT
+====================================================================== */
+boot();
+</script>
+</body>
+</html>
